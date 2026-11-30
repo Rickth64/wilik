@@ -3,7 +3,7 @@ export function formatPrice(price, currency, decimalSeparator) {
     return `${currency}${Math.round(price)}`
   }
   let formatted = price.toLocaleString('en-US', {
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     useGrouping: false,
   })
