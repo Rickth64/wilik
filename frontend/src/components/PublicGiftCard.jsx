@@ -13,6 +13,7 @@ function PublicGiftCard({ gift, currency, decimalSeparator, showBackgroundPatter
   const claimedCount = gift.claimed_count ?? 0
   const fullyClaimed = Boolean(gift.fully_claimed)
   const isOwnClaim = claimedCount > 0 && Boolean(localStorage.getItem(`wilik-claim-${gift.id}`))
+  const ownClaimQuantity = Number(localStorage.getItem(`wilik-claim-quantity-${gift.id}`) || 1)
   const canClaimMore = gift.quantity == null || claimedCount < gift.quantity
 
   const classNames = ['gift-card']
@@ -25,8 +26,8 @@ function PublicGiftCard({ gift, currency, decimalSeparator, showBackgroundPatter
   let icon, visibleText, tooltip, clickable, handleClick
   if (isOwnClaim) {
     icon = <UndoIcon />
-    visibleText = t('Release claimed copies')
-    tooltip = t('Release claimed copies')
+    visibleText = t(ownClaimQuantity === 1 ? 'Release claim' : 'Release claimed copies')
+    tooltip = visibleText
     clickable = true
     handleClick = () => onUnclaim(gift)
   } else if (gift.quantity === 1) {
@@ -101,14 +102,20 @@ function PublicGiftCard({ gift, currency, decimalSeparator, showBackgroundPatter
           </p>
           {claimedCount > 0 && (
             <p className="gift-card__claim-status">
-              {gift.quantity == null
-                ? t('{count} copies are already claimed', { count: claimedCount })
-                : fullyClaimed
-                  ? t('All {count} wanted copies are already claimed', { count: gift.quantity })
-                  : t('{claimed} of {total} wanted copies are already claimed', {
-                      claimed: claimedCount,
-                      total: gift.quantity,
-                    })}
+              {gift.quantity === 1
+                ? t('This gift has already been claimed')
+                : gift.quantity == null
+                  ? claimedCount === 1
+                    ? t('One copy is already claimed')
+                    : t('{count} copies are already claimed', { count: claimedCount })
+                  : fullyClaimed
+                    ? t('All {count} wanted copies are already claimed', { count: gift.quantity })
+                    : claimedCount === 1
+                      ? t('One of {total} wanted copies is already claimed', { total: gift.quantity })
+                      : t('{claimed} of {total} wanted copies are already claimed', {
+                          claimed: claimedCount,
+                          total: gift.quantity,
+                        })}
             </p>
           )}
           {gift.options && (

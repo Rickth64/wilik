@@ -498,7 +498,9 @@ function PublicWishlistPage({ appName }) {
                     ? 'Add copies to your claim'
                     : 'Claim this gift'
                   : claimDialog.action === 'unclaim'
-                    ? 'Release claimed copies'
+                    ? claimDialogMaxQuantity === 1
+                      ? 'Release claim'
+                      : 'Release claimed copies'
                     : 'Manage your claim'
               )}
             </h3>
@@ -579,7 +581,9 @@ function PublicWishlistPage({ appName }) {
                           : claimDialog.action === 'claim'
                             ? 'Claim'
                             : claimDialog.action === 'unclaim'
-                              ? 'Release copies'
+                              ? claimDialogMaxQuantity === 1
+                                ? 'Release claim'
+                                : 'Release copies'
                               : 'Continue'
                       )}
                 </button>
