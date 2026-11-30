@@ -21,7 +21,11 @@ import './App.css'
 
 const API_BASE = '/api'
 
-function AuthenticatedApp({ appName, onAppNameChange }) {
+function AuthenticatedApp({
+  appName,
+  onAppNameChange,
+  onShowAllWishlistsButtonChange,
+}) {
   const { t, languageMenuVisible } = useI18n()
   const [currentUser, setCurrentUser] = useState(undefined) // undefined = still checking, null = logged out
   const [menuOpen, setMenuOpen] = useState(false)
@@ -115,7 +119,12 @@ function AuthenticatedApp({ appName, onAppNameChange }) {
           path="/admin"
           element={
             currentUser.is_admin ? (
-              <AdminPage currentUser={currentUser} appName={appName} onAppNameChange={onAppNameChange} />
+              <AdminPage
+                currentUser={currentUser}
+                appName={appName}
+                onAppNameChange={onAppNameChange}
+                onShowAllWishlistsButtonChange={onShowAllWishlistsButtonChange}
+              />
             ) : (
               <Navigate to="/" replace />
             )
@@ -128,6 +137,7 @@ function AuthenticatedApp({ appName, onAppNameChange }) {
 
 function App() {
   const [appName, setAppName] = useState('Wilik')
+  const [showAllWishlistsButton, setShowAllWishlistsButton] = useState(false)
   const { applyInstanceSettings } = useI18n()
 
   useEffect(() => {
@@ -135,6 +145,7 @@ function App() {
       .then((response) => response.json())
       .then((data) => {
         setAppName(data.app_name)
+        setShowAllWishlistsButton(data.public_all_wishlists_button_enabled)
         cacheDefaultColorScheme(data.default_color_scheme)
         applyInstanceSettings(data)
       })
@@ -146,10 +157,27 @@ function App() {
 
   return (
     <Routes>
-      <Route path="/list/:token" element={<PublicWishlistPage appName={appName} />} />
+      <Route
+        path="/list/:token"
+        element={
+          <PublicWishlistPage
+            appName={appName}
+            showAllWishlistsButton={showAllWishlistsButton}
+          />
+        }
+      />
       <Route path="/directory" element={<GiftDirectoryPage appName={appName} />} />
       <Route path="/setup/:token" element={<AccountSetupPage appName={appName} />} />
-      <Route path="/*" element={<AuthenticatedApp appName={appName} onAppNameChange={setAppName} />} />
+      <Route
+        path="/*"
+        element={
+          <AuthenticatedApp
+            appName={appName}
+            onAppNameChange={setAppName}
+            onShowAllWishlistsButtonChange={setShowAllWishlistsButton}
+          />
+        }
+      />
     </Routes>
   )
 }

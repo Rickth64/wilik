@@ -302,6 +302,8 @@ const nl = {
   'Gift directory': 'Overzicht van verlanglijstjes',
   'Show a directory of public wishlists on the login page':
     'Toon een overzicht van openbare verlanglijstjes op de inlogpagina',
+  'Show the All wishlists button on public wishlist pages':
+    'Toon de knop Alle verlanglijstjes op openbare verlanglijstjes',
   'Allow wishlist owners to opt into revealing and resetting claims on their own list':
     'Eigenaars van verlanglijstjes toestaan om reserveringen op hun eigen lijst zichtbaar te maken en vrij te geven',
   'Skip the warning when deleting an already-claimed item':

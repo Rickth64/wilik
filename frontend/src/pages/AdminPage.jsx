@@ -17,7 +17,12 @@ function shortVersion(version) {
   return /^[0-9a-f]{40}$/.test(version) ? version.slice(0, 7) : version
 }
 
-function AdminPage({ currentUser, appName, onAppNameChange }) {
+function AdminPage({
+  currentUser,
+  appName,
+  onAppNameChange,
+  onShowAllWishlistsButtonChange,
+}) {
   const { t, languages, applyInstanceSettings } = useI18n()
   const [users, setUsers] = useState([])
   const [appNameInput, setAppNameInput] = useState(appName)
@@ -59,6 +64,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
   // a dedicated error/saved state pair and submit handler per section
   const [sectionStatus, setSectionStatus] = useState({})
   const [publicDirectoryEnabled, setPublicDirectoryEnabled] = useState(true)
+  const [publicAllWishlistsButtonEnabled, setPublicAllWishlistsButtonEnabled] = useState(false)
   const [directoryError, setDirectoryError] = useState(null)
   const [directorySaved, setDirectorySaved] = useState(false)
   const [defaultColorScheme, setDefaultColorScheme] = useState('dark')
@@ -91,6 +97,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
       .then((response) => response.json())
       .then((data) => {
         setPublicDirectoryEnabled(data.public_directory_enabled)
+        setPublicAllWishlistsButtonEnabled(data.public_all_wishlists_button_enabled)
         setDefaultColorScheme(data.default_color_scheme)
         setDefaultLanguageSetting(data.default_language)
         setPublicLanguageButtonSetting(data.public_language_button_enabled)
@@ -130,14 +137,20 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
       method: 'PUT',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ public_directory_enabled: publicDirectoryEnabled }),
+      body: JSON.stringify({
+        public_directory_enabled: publicDirectoryEnabled,
+        public_all_wishlists_button_enabled: publicAllWishlistsButtonEnabled,
+      }),
     }).then((response) => {
       if (!response.ok) {
         response.json().then((data) => setDirectoryError(t(data.error)))
         return
       }
-      setDirectorySaved(true)
-      setTimeout(() => setDirectorySaved(false), 2000)
+      response.json().then((data) => {
+        onShowAllWishlistsButtonChange(data.public_all_wishlists_button_enabled)
+        setDirectorySaved(true)
+        setTimeout(() => setDirectorySaved(false), 2000)
+      })
     })
   }
 
@@ -947,6 +960,14 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
             onChange={(event) => setPublicDirectoryEnabled(event.target.checked)}
           />
           {t('Show a directory of public wishlists on the login page')}
+        </label>
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={publicAllWishlistsButtonEnabled}
+            onChange={(event) => setPublicAllWishlistsButtonEnabled(event.target.checked)}
+          />
+          {t('Show the All wishlists button on public wishlist pages')}
         </label>
         {directoryError && <p className="form-error">{directoryError}</p>}
         <div className="gift-form__actions">

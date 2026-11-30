@@ -58,17 +58,23 @@ class LanguageSettingsTestCase(unittest.TestCase):
         data = self.client.get("/api/settings").get_json()
         self.assertEqual(data["default_language"], "system")
         self.assertFalse(data["public_language_button_enabled"])
+        self.assertFalse(data["public_all_wishlists_button_enabled"])
 
     def test_admin_can_update_language_settings(self):
         self.login_as(self.admin_id)
         response = self.client.put(
             "/api/settings",
-            json={"default_language": "nl", "public_language_button_enabled": True},
+            json={
+                "default_language": "nl",
+                "public_language_button_enabled": True,
+                "public_all_wishlists_button_enabled": False,
+            },
         )
         self.assertEqual(response.status_code, 200)
         data = response.get_json()
         self.assertEqual(data["default_language"], "nl")
         self.assertTrue(data["public_language_button_enabled"])
+        self.assertFalse(data["public_all_wishlists_button_enabled"])
 
     def test_rejects_unknown_language(self):
         self.login_as(self.admin_id)
@@ -155,17 +161,21 @@ class LanguageSettingsMigrationTestCase(unittest.TestCase):
                 columns = {column["name"]: column for column in inspect(db.engine).get_columns("app_settings")}
                 self.assertFalse(columns["default_language"]["nullable"])
                 self.assertFalse(columns["public_language_button_enabled"]["nullable"])
+                self.assertFalse(columns["public_all_wishlists_button_enabled"]["nullable"])
                 with db.engine.connect() as connection:
                     row = connection.exec_driver_sql(
-                        "SELECT default_language, public_language_button_enabled FROM app_settings WHERE id = 1"
+                        "SELECT default_language, public_language_button_enabled, "
+                        "public_all_wishlists_button_enabled FROM app_settings WHERE id = 1"
                     ).one()
                 self.assertEqual(row[0], "system")
                 self.assertEqual(row[1], 0)
+                self.assertEqual(row[2], 0)
 
                 downgrade(directory=migrations_directory, revision="b2c3d4e5f6a7")
                 columns_downgraded = {column["name"] for column in inspect(db.engine).get_columns("app_settings")}
                 self.assertNotIn("default_language", columns_downgraded)
                 self.assertNotIn("public_language_button_enabled", columns_downgraded)
+                self.assertNotIn("public_all_wishlists_button_enabled", columns_downgraded)
                 db.session.remove()
                 db.engine.dispose()
 
