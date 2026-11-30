@@ -132,7 +132,8 @@ function PublicWishlistPage({ appName }) {
   const [labelFilters, setLabelFilters] = useState([])
   const [brandFilters, setBrandFilters] = useState([])
   const [claimDialog, setClaimDialog] = useState(null)
-  const [claimEmail, setClaimEmail] = useState('')
+  const [claimEmailState, setClaimEmailState] = useState({ token, value: '' })
+  const claimEmail = claimEmailState.token === token ? claimEmailState.value : ''
   const [claimAmount, setClaimAmount] = useState('')
   const [claimDialogError, setClaimDialogError] = useState(null)
   const [claimDialogPending, setClaimDialogPending] = useState(false)
@@ -189,8 +190,11 @@ function PublicWishlistPage({ appName }) {
     return `wilik-claim-quantity-${giftId}`
   }
 
+  function setClaimEmail(value) {
+    setClaimEmailState({ token, value })
+  }
+
   function openClaimDialog(gift, action, options = {}) {
-    setClaimEmail('')
     setClaimAmount('1')
     setClaimDialogError(null)
     setClaimDialogPending(false)
@@ -249,7 +253,6 @@ function PublicWishlistPage({ appName }) {
         ) {
           localStorage.removeItem(claimTokenKey(claimDialog.gift.id))
           localStorage.removeItem(claimQuantityKey(claimDialog.gift.id))
-          setClaimEmail('')
           setClaimDialog({
             gift: claimDialog.gift,
             action: claimDialog.action === 'unclaim' ? 'verify' : 'claim',
