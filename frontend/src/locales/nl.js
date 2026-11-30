@@ -117,6 +117,10 @@ const nl = {
   'Mark a wishlist item as received to archive it': 'Markeer een cadeau als ontvangen om het hier te archiveren',
   'Your wishlist is empty': 'Je verlanglijstje is leeg',
   'Loading your wishlist…': 'Je verlanglijstje wordt geladen…',
+  '1 gift': '1 cadeau',
+  '{count} gifts': '{count} cadeaus',
+  '{count} available': '{count} beschikbaar',
+  '{count} fully claimed': '{count} volledig gereserveerd',
   'Gifts can only be reordered within the same star rating.':
     'Cadeaus kunnen alleen binnen hetzelfde aantal sterren van plaats wisselen.',
   'Add your first gift idea to get started': 'Voeg je eerste cadeau-idee toe om te beginnen',

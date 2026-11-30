@@ -340,6 +340,7 @@ function PublicWishlistPage({ appName }) {
   const filtered = items
     .filter((item) => labelFilters.length === 0 || labelFilters.includes(item.label))
     .filter((item) => brandFilters.length === 0 || brandFilters.includes(item.brand))
+  const fullyClaimedCount = filtered.filter((item) => item.fully_claimed).length
 
   const sorted =
     sortBy === 'price'
@@ -381,7 +382,20 @@ function PublicWishlistPage({ appName }) {
         })}
       </p>
       <div className="wishlist-toolbar">
-        <h2>{owner.list_name}</h2>
+        <h2>
+          {owner.list_name}
+          {!itemsLoading && (
+            <span className="wishlist-toolbar__count">
+              {t(filtered.length === 1 ? '1 gift' : '{count} gifts', { count: filtered.length })}
+              <>
+                {' · '}
+                {t('{count} available', { count: filtered.length - fullyClaimedCount })}
+                {' · '}
+                {t('{count} fully claimed', { count: fullyClaimedCount })}
+              </>
+            </span>
+          )}
+        </h2>
       </div>
       {showToolbarControls && (
         <div className="wishlist-toolbar__controls">

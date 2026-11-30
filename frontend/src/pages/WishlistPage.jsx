@@ -160,11 +160,29 @@ function WishlistPage({ currentUser }) {
   const draggedItem = dragState.draggedId != null ? items.find((item) => item.id === dragState.draggedId) : null
 
   const activeItems = items.filter((item) => !item.received)
+  const fullyClaimedCount = activeItems.filter((item) => item.fully_claimed).length
+  const showClaimCounts =
+    claimManagementEnabled && activeItems.every((item) => typeof item.fully_claimed === 'boolean')
 
   return (
     <>
       <div className="wishlist-toolbar">
-        <h2>{currentUser.list_name}</h2>
+        <h2>
+          {currentUser.list_name}
+          {!isLoading && (
+            <span className="wishlist-toolbar__count">
+              {t(activeItems.length === 1 ? '1 gift' : '{count} gifts', { count: activeItems.length })}
+              {showClaimCounts && (
+                <>
+                  {' · '}
+                  {t('{count} available', { count: activeItems.length - fullyClaimedCount })}
+                  {' · '}
+                  {t('{count} fully claimed', { count: fullyClaimedCount })}
+                </>
+              )}
+            </span>
+          )}
+        </h2>
         <button
           className={isAdding ? undefined : 'btn-primary'}
           type="button"

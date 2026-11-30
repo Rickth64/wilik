@@ -114,6 +114,13 @@
   color: var(--text-h);
 }
 
+.wishlist-toolbar__count {
+  margin-left: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .wishlist-toolbar__controls {
   display: flex;
   flex-wrap: wrap;
