@@ -332,9 +332,8 @@ function PublicWishlistPage({ appName }) {
   const brandOptions = owner.guest_filter_by_brand_enabled ? uniqueValues(items, 'brand') : []
   const showLabelFilter = labelOptions.length >= 2
   const showBrandFilter = brandOptions.length >= 2
-  // rating-based sorting is always on (see sortGifts.js) and always keeps the owner's
-  // manual order within a star tier, so the dropdown only needs to appear when there's an
-  // actual alternative to offer
+  // The chosen default order is always available; the dropdown only appears when guests
+  // have an explicit alternative to select.
   const showSortControl = owner.guest_sort_by_price_enabled
   const showToolbarControls = showSortControl || showLabelFilter || showBrandFilter
 
@@ -342,7 +341,12 @@ function PublicWishlistPage({ appName }) {
     .filter((item) => labelFilters.length === 0 || labelFilters.includes(item.label))
     .filter((item) => brandFilters.length === 0 || brandFilters.includes(item.brand))
 
-  const sorted = sortBy === 'price' ? sortGiftsByPrice(filtered) : sortGifts(filtered)
+  const sorted =
+    sortBy === 'price'
+      ? sortGiftsByPrice(filtered)
+      : owner.random_order_enabled
+        ? filtered
+        : sortGifts(filtered)
   const claimDialogMaxQuantity =
     claimDialog?.action === 'unclaim'
       ? claimDialog.maxQuantity
@@ -387,7 +391,10 @@ function PublicWishlistPage({ appName }) {
               value={sortBy}
               onChange={setSortBy}
               options={[
-                { value: 'recommended', label: t('Highest rated') },
+                {
+                  value: 'recommended',
+                  label: t(owner.random_order_enabled ? 'Random order' : 'Highest rated'),
+                },
                 { value: 'price', label: t('Lowest price') },
               ]}
             />

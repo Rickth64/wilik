@@ -129,6 +129,7 @@ function SettingsPage({ currentUser, onUpdate }) {
   const [guestSortByPrice, setGuestSortByPrice] = useState(currentUser.guest_sort_by_price_enabled)
   const [guestFilterByLabel, setGuestFilterByLabel] = useState(currentUser.guest_filter_by_label_enabled)
   const [guestFilterByBrand, setGuestFilterByBrand] = useState(currentUser.guest_filter_by_brand_enabled)
+  const [randomOrderEnabled, setRandomOrderEnabled] = useState(currentUser.random_order_enabled)
   const [claimManagementEnabled, setClaimManagementEnabled] = useState(currentUser.claim_management_enabled)
   const [lockIconClaimedOnly, setLockIconClaimedOnly] = useState(currentUser.lock_icon_claimed_only)
   const [generalError, setGeneralError] = useState(null)
@@ -251,6 +252,7 @@ function SettingsPage({ currentUser, onUpdate }) {
         guest_sort_by_price_enabled: guestSortByPrice,
         guest_filter_by_label_enabled: guestFilterByLabel,
         guest_filter_by_brand_enabled: guestFilterByBrand,
+        random_order_enabled: randomOrderEnabled,
       }),
     }).then((response) => {
       if (!response.ok) {
@@ -418,6 +420,16 @@ function SettingsPage({ currentUser, onUpdate }) {
           <InfoIcon />
           {t('Lets guests browsing your list narrow it down themselves. This is handy for longer lists.')}
         </p>
+        <label>
+          {t('Item order')}
+          <select
+            value={randomOrderEnabled ? 'random' : 'fixed'}
+            onChange={(event) => setRandomOrderEnabled(event.target.value === 'random')}
+          >
+            <option value="fixed">{t('Fixed order (drag to reorder)')}</option>
+            <option value="random">{t('Random order')}</option>
+          </select>
+        </label>
         <label className="checkbox-row">
           <input
             type="checkbox"

@@ -1,3 +1,4 @@
+import random
 import secrets
 import re
 
@@ -57,6 +58,8 @@ def public_items(token):
     if user is None:
         return jsonify({"error": "Not found"}), 404
     gifts = Gift.query.filter_by(owner_id=user.id, received=False).all()
+    if user.random_order_enabled:
+        random.shuffle(gifts)
     return jsonify([gift.to_dict(include_claim_status=True) for gift in gifts])
 
 

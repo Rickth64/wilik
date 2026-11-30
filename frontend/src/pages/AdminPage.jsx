@@ -49,6 +49,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
   const [editGuestSortByPrice, setEditGuestSortByPrice] = useState(false)
   const [editGuestFilterByLabel, setEditGuestFilterByLabel] = useState(false)
   const [editGuestFilterByBrand, setEditGuestFilterByBrand] = useState(false)
+  const [editRandomOrderEnabled, setEditRandomOrderEnabled] = useState(false)
   const [editClaimManagementEnabled, setEditClaimManagementEnabled] = useState(false)
   const [editLockIconClaimedOnly, setEditLockIconClaimedOnly] = useState(false)
   const [editResetPasswordless, setEditResetPasswordless] = useState(false)
@@ -299,6 +300,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
     setEditGuestSortByPrice(user.guest_sort_by_price_enabled)
     setEditGuestFilterByLabel(user.guest_filter_by_label_enabled)
     setEditGuestFilterByBrand(user.guest_filter_by_brand_enabled)
+    setEditRandomOrderEnabled(user.random_order_enabled)
     setEditClaimManagementEnabled(user.claim_management_enabled)
     setEditLockIconClaimedOnly(user.lock_icon_claimed_only)
     setEditResetPasswordless(false)
@@ -319,6 +321,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
       guest_sort_by_price_enabled: user.guest_sort_by_price_enabled,
       guest_filter_by_label_enabled: user.guest_filter_by_label_enabled,
       guest_filter_by_brand_enabled: user.guest_filter_by_brand_enabled,
+      random_order_enabled: user.random_order_enabled,
       claim_management_enabled: user.claim_management_enabled,
       lock_icon_claimed_only: user.lock_icon_claimed_only,
     }
@@ -340,6 +343,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
       editGuestSortByPrice !== initial.guest_sort_by_price_enabled ||
       editGuestFilterByLabel !== initial.guest_filter_by_label_enabled ||
       editGuestFilterByBrand !== initial.guest_filter_by_brand_enabled ||
+      editRandomOrderEnabled !== initial.random_order_enabled ||
       editClaimManagementEnabled !== initial.claim_management_enabled ||
       editLockIconClaimedOnly !== initial.lock_icon_claimed_only
     )
@@ -437,6 +441,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
         guest_sort_by_price_enabled: editGuestSortByPrice,
         guest_filter_by_label_enabled: editGuestFilterByLabel,
         guest_filter_by_brand_enabled: editGuestFilterByBrand,
+        random_order_enabled: editRandomOrderEnabled,
       },
       'guest'
     )
@@ -747,6 +752,16 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
                   <InfoIcon />
                   {t("Lets guests browsing this user's list narrow it down themselves. This is handy for longer lists.")}
                 </p>
+                <label>
+                  {t('Item order')}
+                  <select
+                    value={editRandomOrderEnabled ? 'random' : 'fixed'}
+                    onChange={(event) => setEditRandomOrderEnabled(event.target.value === 'random')}
+                  >
+                    <option value="fixed">{t('Fixed order (drag to reorder)')}</option>
+                    <option value="random">{t('Random order')}</option>
+                  </select>
+                </label>
                 <label className="checkbox-row">
                   <input
                     type="checkbox"

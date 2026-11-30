@@ -185,6 +185,7 @@ def update_user(user_id):
     user.guest_filter_by_brand_enabled = data.get(
         "guest_filter_by_brand_enabled", user.guest_filter_by_brand_enabled
     )
+    user.random_order_enabled = data.get("random_order_enabled", user.random_order_enabled)
     user.claim_management_enabled = data.get("claim_management_enabled", user.claim_management_enabled)
     user.lock_icon_claimed_only = data.get("lock_icon_claimed_only", user.lock_icon_claimed_only)
     if user_id != current_user.id:

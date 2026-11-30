@@ -216,6 +216,9 @@ const nl = {
   'Show a placeholder image for items without a photo': 'Toon een standaardafbeelding bij cadeaus zonder foto',
   'Show a subtle background pattern on gift cards': 'Toon een subtiel achtergrondpatroon op de cadeautegels',
   'Guest sorting & filtering': 'Sorteren en filteren voor bezoekers',
+  'Item order': 'Volgorde van cadeaus',
+  'Fixed order (drag to reorder)': 'Vaste volgorde (sleep om te wijzigen)',
+  'Random order': 'Willekeurige volgorde',
   'Lets guests browsing your list narrow it down themselves. This is handy for longer lists.':
     'Bezoekers kunnen je lijst zelf sorteren en filteren. Handig voor langere lijsten.',
   'Let guests also sort by price': 'Bezoekers ook laten sorteren op prijs',

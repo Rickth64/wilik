@@ -42,6 +42,7 @@ class User(UserMixin, db.Model):
     guest_sort_by_price_enabled = db.Column(db.Boolean, nullable=False, default=False)
     guest_filter_by_label_enabled = db.Column(db.Boolean, nullable=False, default=False)
     guest_filter_by_brand_enabled = db.Column(db.Boolean, nullable=False, default=False)
+    random_order_enabled = db.Column(db.Boolean, nullable=False, default=False)
     # Per-wishlist opt-in for owner claim management. This lives on User because
     # Wilik currently has a strict one-user-to-one-wishlist data model.
     claim_management_enabled = db.Column(db.Boolean, nullable=False, default=False)
@@ -89,6 +90,7 @@ class User(UserMixin, db.Model):
             "guest_sort_by_price_enabled": self.guest_sort_by_price_enabled,
             "guest_filter_by_label_enabled": self.guest_filter_by_label_enabled,
             "guest_filter_by_brand_enabled": self.guest_filter_by_brand_enabled,
+            "random_order_enabled": self.random_order_enabled,
             "claim_management_enabled": self.claim_management_enabled,
             "lock_icon_claimed_only": self.lock_icon_claimed_only,
         }
@@ -103,6 +105,7 @@ class User(UserMixin, db.Model):
             "guest_sort_by_price_enabled": self.guest_sort_by_price_enabled,
             "guest_filter_by_label_enabled": self.guest_filter_by_label_enabled,
             "guest_filter_by_brand_enabled": self.guest_filter_by_brand_enabled,
+            "random_order_enabled": self.random_order_enabled,
         }
 
 

@@ -427,10 +427,15 @@ class ClaimAggregationMigrationTestCase(unittest.TestCase):
 
             with app.app_context():
                 upgrade(directory=migrations_directory, revision="g7b8c9d0e1f2")
-                owner = User(username="merge-owner")
-                db.session.add(owner)
-                db.session.flush()
-                gift = Gift(owner_id=owner.id, title="Merge gift", quantity=10)
+                owner_id = db.session.execute(
+                    text(
+                        "INSERT INTO user "
+                        "(username, is_admin, currency, decimal_separator, must_change_password, "
+                        "show_image_placeholder, share_token, show_in_directory) "
+                        "VALUES ('merge-owner', 0, '€', ',', 0, 1, 'merge-owner-token', 1)"
+                    )
+                ).lastrowid
+                gift = Gift(owner_id=owner_id, title="Merge gift", quantity=10)
                 db.session.add(gift)
                 db.session.flush()
                 for token, email in [
