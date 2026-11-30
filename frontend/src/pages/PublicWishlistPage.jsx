@@ -195,7 +195,7 @@ function PublicWishlistPage({ appName }) {
   }
 
   function openClaimDialog(gift, action, options = {}) {
-    setClaimAmount('1')
+    setClaimAmount(String(options.claimedQuantity ?? 1))
     setClaimDialogError(null)
     setClaimDialogPending(false)
     setClaimDialog({ gift, action, ...options })
@@ -209,12 +209,33 @@ function PublicWishlistPage({ appName }) {
 
   function handleClaim(gift) {
     const claimToken = localStorage.getItem(claimTokenKey(gift.id))
-    openClaimDialog(gift, 'claim', claimToken ? { claimToken } : {})
+    if (!claimToken) {
+      openClaimDialog(gift, 'claim')
+      return
+    }
+
+    postAction(gift.id, 'verify-claim', { claim_token: claimToken })
+      .then((claim) => {
+        localStorage.setItem(claimQuantityKey(gift.id), String(claim.claim_quantity))
+        openClaimDialog(gift, 'claim', {
+          claimToken,
+          claimedQuantity: claim.claim_quantity,
+        })
+      })
+      .catch((error) => {
+        if (error.code === 'Claim token not found') {
+          localStorage.removeItem(claimTokenKey(gift.id))
+          localStorage.removeItem(claimQuantityKey(gift.id))
+          openClaimDialog(gift, 'claim')
+          return
+        }
+        alert(error.message)
+      })
   }
 
   function handleClaimDialogSubmit(event) {
     event.preventDefault()
-    if (!claimDialog || claimDialogPending) return
+    if (!claimDialog || claimDialogPending || claimAmountUnchanged) return
 
     setClaimDialogPending(true)
     setClaimDialogError(null)
@@ -223,7 +244,10 @@ function PublicWishlistPage({ appName }) {
     const requestBody =
       claimDialog.action === 'claim'
         ? claimDialog.claimToken
-          ? { claim_token: claimDialog.claimToken, quantity: Number(claimAmount) }
+          ? {
+              claim_token: claimDialog.claimToken,
+              quantity: Number(claimAmount) - (claimDialog.claimedQuantity ?? 0),
+            }
           : { email: claimEmail.trim(), quantity: Number(claimAmount) }
         : claimDialog.action === 'unclaim'
           ? { claim_token: claimDialog.claimToken, quantity: Number(claimAmount) }
@@ -351,17 +375,38 @@ function PublicWishlistPage({ appName }) {
       : owner.random_order_enabled
         ? filtered
         : sortGifts(filtered)
+  const claimDialogMinQuantity =
+    claimDialog?.action === 'claim' && claimDialog.claimToken ? claimDialog.claimedQuantity : 1
   const claimDialogMaxQuantity =
     claimDialog?.action === 'unclaim'
       ? claimDialog.maxQuantity
       : claimDialog?.action === 'claim' && claimDialog.gift.quantity != null
-        ? Math.max(0, claimDialog.gift.quantity - (claimDialog.gift.claimed_count ?? 0))
+        ? Math.max(
+            claimDialogMinQuantity,
+            claimDialog.gift.quantity -
+              (claimDialog.gift.claimed_count ?? 0) +
+              (claimDialog.claimedQuantity ?? 0)
+          )
         : undefined
   const showClaimQuantity =
-    claimDialog && claimDialog.action !== 'verify' && claimDialogMaxQuantity !== 1
+    claimDialog &&
+    claimDialog.action !== 'verify' &&
+    (claimDialogMaxQuantity == null || claimDialogMaxQuantity > claimDialogMinQuantity)
   const showClaimQuantityButtons =
-    showClaimQuantity && claimDialogMaxQuantity != null && claimDialogMaxQuantity > 1 && claimDialogMaxQuantity <= 10
+    showClaimQuantity &&
+    claimDialogMaxQuantity != null &&
+    claimDialogMaxQuantity - claimDialogMinQuantity + 1 <= 10
   const showClaimQuantityInput = showClaimQuantity && !showClaimQuantityButtons
+  const claimQuantityLabel =
+    claimDialog?.action === 'claim' && claimDialog.claimToken
+      ? 'Total copies to claim'
+      : claimDialog?.action === 'claim'
+        ? 'Copies to claim'
+        : 'Copies to release'
+  const claimAmountUnchanged =
+    claimDialog?.action === 'claim' &&
+    Boolean(claimDialog.claimToken) &&
+    Number(claimAmount) === claimDialog.claimedQuantity
 
   return (
     <div className="app" style={themeStyle(owner.theme_color)}>
@@ -495,7 +540,7 @@ function PublicWishlistPage({ appName }) {
               {t(
                 claimDialog.action === 'claim'
                   ? claimDialog.claimToken
-                    ? 'Add copies to your claim'
+                    ? 'Update your claim'
                     : 'Claim this gift'
                   : claimDialog.action === 'unclaim'
                     ? claimDialogMaxQuantity === 1
@@ -506,6 +551,16 @@ function PublicWishlistPage({ appName }) {
             </h3>
             {claimDialog.action !== 'unclaim' && !claimDialog.claimToken && (
               <p>{t('Your email address is only used to manage this claim. No email will be sent.')}</p>
+            )}
+            {claimDialog.action === 'claim' && claimDialog.claimToken && (
+              <p>
+                {t(
+                  claimDialog.claimedQuantity === 1
+                    ? 'You currently have 1 copy claimed. Choose the total you want.'
+                    : 'You currently have {count} copies claimed. Choose the total you want.',
+                  { count: claimDialog.claimedQuantity }
+                )}
+              </p>
             )}
             <form className="claim-email-modal__form" onSubmit={handleClaimDialogSubmit}>
               {claimDialog.action !== 'unclaim' && !claimDialog.claimToken && (
@@ -525,15 +580,22 @@ function PublicWishlistPage({ appName }) {
               )}
               {showClaimQuantity && (
                 <div className="claim-email-modal__quantity">
-                  <span>{t(claimDialog.action === 'claim' ? 'Copies to claim' : 'Copies to release')}</span>
+                  <span>{t(claimQuantityLabel)}</span>
                   {showClaimQuantityButtons ? (
                     <div
                       className="claim-email-modal__quantity-options"
                       role="group"
-                      aria-label={t(claimDialog.action === 'claim' ? 'Copies to claim' : 'Copies to release')}
+                      aria-label={t(claimQuantityLabel)}
                     >
-                      {Array.from({ length: Math.min(10, claimDialogMaxQuantity) }, (_, index) => index + 1).map(
-                        (quantity) => (
+                      {Array.from(
+                        {
+                          length: Math.min(
+                            10,
+                            claimDialogMaxQuantity - claimDialogMinQuantity + 1
+                          ),
+                        },
+                        (_, index) => claimDialogMinQuantity + index
+                      ).map((quantity) => (
                           <button
                             key={quantity}
                             type="button"
@@ -547,16 +609,15 @@ function PublicWishlistPage({ appName }) {
                           >
                             {quantity}
                           </button>
-                        )
-                      )}
+                        ))}
                     </div>
                   ) : (
                     showClaimQuantityInput && (
                       <input
                         type="number"
                         name="quantity"
-                        aria-label={t(claimDialog.action === 'claim' ? 'Copies to claim' : 'Copies to release')}
-                        min="1"
+                        aria-label={t(claimQuantityLabel)}
+                        min={claimDialogMinQuantity}
                         max={claimDialogMaxQuantity}
                         step="1"
                         required
@@ -572,12 +633,16 @@ function PublicWishlistPage({ appName }) {
                 <button type="button" onClick={closeClaimDialog} disabled={claimDialogPending}>
                   {t('Cancel')}
                 </button>
-                <button type="submit" className="btn-primary" disabled={claimDialogPending}>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={claimDialogPending || claimAmountUnchanged}
+                >
                   {claimDialogPending
                     ? t('Loading…')
                     : t(
                         claimDialog.action === 'claim' && claimDialog.claimToken
-                          ? 'Add copies'
+                          ? 'Update claim'
                           : claimDialog.action === 'claim'
                             ? 'Claim'
                             : claimDialog.action === 'unclaim'

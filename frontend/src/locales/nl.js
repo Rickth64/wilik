@@ -76,14 +76,19 @@ const nl = {
   'Nothing has been added yet, check back later': 'Er is nog niets toegevoegd, kom later nog eens kijken',
   'Claim this gift': 'Dit cadeau reserveren',
   'Claim more copies': 'Meer exemplaren reserveren',
-  'Add copies to your claim': 'Exemplaren toevoegen aan je reservering',
-  'Add copies': 'Exemplaren toevoegen',
+  'Update your claim': 'Je reservering aanpassen',
+  'Update claim': 'Reservering bijwerken',
   'Manage your claim': 'Je reservering beheren',
   'Release claim': 'Reservering vrijgeven',
   'Release claimed copies': 'Gereserveerde exemplaren vrijgeven',
   'Release copies': 'Aantal vrijgeven',
   'Copies to claim': 'Aantal te reserveren',
+  'Total copies to claim': 'Totaal aantal exemplaren',
   'Copies to release': 'Aantal vrij te geven',
+  'You currently have 1 copy claimed. Choose the total you want.':
+    'Je hebt momenteel 1 exemplaar gereserveerd. Kies het gewenste totaal.',
+  'You currently have {count} copies claimed. Choose the total you want.':
+    'Je hebt momenteel {count} exemplaren gereserveerd. Kies het gewenste totaal.',
   'Enter a valid quantity': 'Vul een geldig aantal in',
   'You cannot release more than your claimed quantity':
     'Je kunt niet meer exemplaren vrijgeven dan je hebt gereserveerd',
