@@ -109,7 +109,6 @@ const nl = {
   'Already claimed this? Manage your claim': 'Heb je dit al gereserveerd? Beheer je reservering',
   'Release this gift': 'Reservering vrijgeven',
   'Gift claimed': 'Cadeau gereserveerd',
-  'Gift claimed — click to unclaim': 'Cadeau gereserveerd — klik om je reservering vrij te geven',
   'Fully claimed': 'Volledig gereserveerd',
   'Fully claimed ({count} of {quantity})': 'Volledig gereserveerd ({count} van {quantity})',
   'Also get this gift ({count} of {quantity} claimed)': 'Dit cadeau ook reserveren ({count} van {quantity} gereserveerd)',

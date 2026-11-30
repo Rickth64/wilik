@@ -31,13 +31,12 @@ function PublicGiftCard({ gift, currency, decimalSeparator, showBackgroundPatter
     clickable = true
     handleClick = () => onUnclaim(gift)
   } else if (gift.quantity === 1) {
-    // quantity=1 behaves exactly as it always has -- same text, same tooltip, same click
     if (claimedCount > 0) {
       icon = <LockIcon />
       visibleText = t('Gift claimed')
-      tooltip = t('Gift claimed — click to unclaim')
-      clickable = true
-      handleClick = () => onUnclaim(gift)
+      tooltip = visibleText
+      clickable = false
+      handleClick = undefined
     } else {
       icon = <GiftIcon />
       visibleText = t('Get this gift')
@@ -71,9 +70,9 @@ function PublicGiftCard({ gift, currency, decimalSeparator, showBackgroundPatter
     handleClick = () => onClaim(gift)
   }
 
-  // only relevant once quantity allows more than one claim -- at quantity=1 the main
-  // button already covers "recognize my claim from another device" on its own
-  const showManageClaimLink = gift.quantity !== 1 && claimedCount > 0 && !isOwnClaim
+  // Give visitors without this browser's claim token an explicit way to manage claims
+  // made elsewhere, including quantity-one gifts.
+  const showManageClaimLink = claimedCount > 0 && !isOwnClaim
 
   return (
     <div className="gift-card-wrapper">
