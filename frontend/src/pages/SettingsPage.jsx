@@ -127,6 +127,7 @@ function SettingsPage({ currentUser, onUpdate }) {
   const [showImagePlaceholder, setShowImagePlaceholder] = useState(currentUser.show_image_placeholder)
   const [showBackgroundPattern, setShowBackgroundPattern] = useState(currentUser.show_background_pattern)
   const [guestSortByPrice, setGuestSortByPrice] = useState(currentUser.guest_sort_by_price_enabled)
+  const [guestSortByRating, setGuestSortByRating] = useState(currentUser.guest_sort_by_rating_enabled)
   const [guestFilterByLabel, setGuestFilterByLabel] = useState(currentUser.guest_filter_by_label_enabled)
   const [guestFilterByBrand, setGuestFilterByBrand] = useState(currentUser.guest_filter_by_brand_enabled)
   const [randomOrderEnabled, setRandomOrderEnabled] = useState(currentUser.random_order_enabled)
@@ -250,6 +251,7 @@ function SettingsPage({ currentUser, onUpdate }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         guest_sort_by_price_enabled: guestSortByPrice,
+        guest_sort_by_rating_enabled: guestSortByRating,
         guest_filter_by_label_enabled: guestFilterByLabel,
         guest_filter_by_brand_enabled: guestFilterByBrand,
         random_order_enabled: randomOrderEnabled,
@@ -437,6 +439,14 @@ function SettingsPage({ currentUser, onUpdate }) {
             onChange={(event) => setGuestSortByPrice(event.target.checked)}
           />
           {t('Let guests also sort by price')}
+        </label>
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={guestSortByRating}
+            onChange={(event) => setGuestSortByRating(event.target.checked)}
+          />
+          {t('Let guests also sort by rating')}
         </label>
         <label className="checkbox-row">
           <input

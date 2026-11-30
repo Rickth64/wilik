@@ -17,7 +17,6 @@ function WishlistPage({ currentUser }) {
   const [claimDeleteWarningSkipped, setClaimDeleteWarningSkipped] = useState(false)
   const [dragState, setDragState] = useState({
     draggedId: null,
-    draggedRating: undefined,
     overId: null,
     x: 0,
     y: 0,
@@ -109,20 +108,23 @@ function WishlistPage({ currentUser }) {
   }
 
   function handleReorder(draggedId, targetId) {
-    const dragged = items.find((item) => item.id === draggedId)
-    const target = items.find((item) => item.id === targetId)
-    if (!dragged || !target) return
-    if (dragged.rating !== target.rating) {
-      alert(t('Gifts can only be reordered within the same star rating.'))
-      return
-    }
+    const orderedItems = sortGifts(items)
+    const orderedActiveItems = orderedItems.filter((item) => !item.received)
+    const dragged = orderedActiveItems.find((item) => item.id === draggedId)
+    if (!dragged || !orderedActiveItems.some((item) => item.id === targetId)) return
 
-    const group = sortGifts(items).filter((item) => item.rating === dragged.rating)
-    const withoutDragged = group.filter((item) => item.id !== draggedId)
+    const withoutDragged = orderedActiveItems.filter((item) => item.id !== draggedId)
     const targetIndex = withoutDragged.findIndex((item) => item.id === targetId)
+    if (targetIndex < 0) return
     withoutDragged.splice(targetIndex, 0, dragged)
 
-    const reordered = withoutDragged.map((item, index) => ({ id: item.id, sort_order: index }))
+    const activePositions = orderedItems
+      .map((item, index) => (!item.received ? index : null))
+      .filter((index) => index != null)
+    const reordered = withoutDragged.map((item, index) => ({
+      id: item.id,
+      sort_order: activePositions[index],
+    }))
 
     setItems((current) =>
       current.map((item) => {
@@ -141,8 +143,8 @@ function WishlistPage({ currentUser }) {
     })
   }
 
-  function handleDragStart(id, rating) {
-    setDragState((current) => ({ ...current, draggedId: id, draggedRating: rating, overId: null }))
+  function handleDragStart(id) {
+    setDragState((current) => ({ ...current, draggedId: id, overId: null }))
   }
 
   function handleDragMove(x, y) {
@@ -154,7 +156,7 @@ function WishlistPage({ currentUser }) {
   }
 
   function handleDragEnd() {
-    setDragState({ draggedId: null, draggedRating: undefined, overId: null, x: 0, y: 0 })
+    setDragState({ draggedId: null, overId: null, x: 0, y: 0 })
   }
 
   const draggedItem = dragState.draggedId != null ? items.find((item) => item.id === dragState.draggedId) : null

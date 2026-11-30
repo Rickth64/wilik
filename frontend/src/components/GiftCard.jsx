@@ -69,21 +69,17 @@ function GiftCard({
   const titleHead = lastSpace === -1 ? '' : gift.title.slice(0, lastSpace + 1)
   const titleTail = lastSpace === -1 ? gift.title : gift.title.slice(lastSpace + 1)
 
-  const isDragActive = dragState.draggedId != null
-  const isDragging = dragState.draggedId === gift.id
-  const isValidTarget = dragState.draggedRating === gift.rating
-  const isDragOver = dragState.overId === gift.id && isValidTarget
+  const isDragOver = dragState.overId === gift.id
 
   const classNames = ['gift-card']
   if (gift.url) classNames.push('gift-card--clickable')
   if (isDragOver) classNames.push('gift-card--drag-over')
-  if (isDragActive && !isDragging && !isValidTarget) classNames.push('gift-card--drag-invalid')
   if (showBackgroundPattern) classNames.push('gift-card--pattern')
 
   function handlePointerDown(event) {
     if (event.target.closest('.gift-card__action-bar-buttons')) return
     event.preventDefault()
-    onDragStart(gift.id, gift.rating)
+    onDragStart(gift.id)
     onDragMove(event.clientX, event.clientY)
 
     function handlePointerMove(moveEvent) {

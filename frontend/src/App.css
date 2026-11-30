@@ -176,6 +176,10 @@
   white-space: nowrap;
 }
 
+.wishlist-toolbar__control-value--sort {
+  max-width: 260px;
+}
+
 .wishlist-toolbar__control-caret {
   flex: none;
   width: 0;
@@ -326,11 +330,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-.gift-card--drag-invalid {
-  opacity: 0.15;
-  filter: grayscale(1);
 }
 
 .gift-card__drag-ghost {

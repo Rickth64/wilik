@@ -7,7 +7,7 @@ import { useI18n } from '../i18n'
 const API_BASE = '/api'
 const API_URL = `${API_BASE}/items`
 
-const NOOP_DRAG_STATE = { draggedId: null, draggedRating: undefined, overId: null }
+const NOOP_DRAG_STATE = { draggedId: null, overId: null }
 
 function ReceivedPage({ currentUser }) {
   const { t } = useI18n()

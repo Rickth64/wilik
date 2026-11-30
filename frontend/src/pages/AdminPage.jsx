@@ -47,6 +47,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
   const [editShowImagePlaceholder, setEditShowImagePlaceholder] = useState(true)
   const [editShowBackgroundPattern, setEditShowBackgroundPattern] = useState(true)
   const [editGuestSortByPrice, setEditGuestSortByPrice] = useState(false)
+  const [editGuestSortByRating, setEditGuestSortByRating] = useState(false)
   const [editGuestFilterByLabel, setEditGuestFilterByLabel] = useState(false)
   const [editGuestFilterByBrand, setEditGuestFilterByBrand] = useState(false)
   const [editRandomOrderEnabled, setEditRandomOrderEnabled] = useState(false)
@@ -298,6 +299,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
     setEditShowImagePlaceholder(user.show_image_placeholder)
     setEditShowBackgroundPattern(user.show_background_pattern)
     setEditGuestSortByPrice(user.guest_sort_by_price_enabled)
+    setEditGuestSortByRating(user.guest_sort_by_rating_enabled)
     setEditGuestFilterByLabel(user.guest_filter_by_label_enabled)
     setEditGuestFilterByBrand(user.guest_filter_by_brand_enabled)
     setEditRandomOrderEnabled(user.random_order_enabled)
@@ -319,6 +321,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
       show_image_placeholder: user.show_image_placeholder,
       show_background_pattern: user.show_background_pattern,
       guest_sort_by_price_enabled: user.guest_sort_by_price_enabled,
+      guest_sort_by_rating_enabled: user.guest_sort_by_rating_enabled,
       guest_filter_by_label_enabled: user.guest_filter_by_label_enabled,
       guest_filter_by_brand_enabled: user.guest_filter_by_brand_enabled,
       random_order_enabled: user.random_order_enabled,
@@ -341,6 +344,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
       editShowImagePlaceholder !== initial.show_image_placeholder ||
       editShowBackgroundPattern !== initial.show_background_pattern ||
       editGuestSortByPrice !== initial.guest_sort_by_price_enabled ||
+      editGuestSortByRating !== initial.guest_sort_by_rating_enabled ||
       editGuestFilterByLabel !== initial.guest_filter_by_label_enabled ||
       editGuestFilterByBrand !== initial.guest_filter_by_brand_enabled ||
       editRandomOrderEnabled !== initial.random_order_enabled ||
@@ -439,6 +443,7 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
       user,
       {
         guest_sort_by_price_enabled: editGuestSortByPrice,
+        guest_sort_by_rating_enabled: editGuestSortByRating,
         guest_filter_by_label_enabled: editGuestFilterByLabel,
         guest_filter_by_brand_enabled: editGuestFilterByBrand,
         random_order_enabled: editRandomOrderEnabled,
@@ -769,6 +774,14 @@ function AdminPage({ currentUser, appName, onAppNameChange }) {
                     onChange={(event) => setEditGuestSortByPrice(event.target.checked)}
                   />
                   {t('Let guests also sort by price')}
+                </label>
+                <label className="checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={editGuestSortByRating}
+                    onChange={(event) => setEditGuestSortByRating(event.target.checked)}
+                  />
+                  {t('Let guests also sort by rating')}
                 </label>
                 <label className="checkbox-row">
                   <input

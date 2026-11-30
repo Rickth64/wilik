@@ -61,6 +61,9 @@ def update_account():
     current_user.guest_sort_by_price_enabled = data.get(
         "guest_sort_by_price_enabled", current_user.guest_sort_by_price_enabled
     )
+    current_user.guest_sort_by_rating_enabled = data.get(
+        "guest_sort_by_rating_enabled", current_user.guest_sort_by_rating_enabled
+    )
     current_user.guest_filter_by_label_enabled = data.get(
         "guest_filter_by_label_enabled", current_user.guest_filter_by_label_enabled
     )

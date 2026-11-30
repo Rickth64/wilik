@@ -4,7 +4,7 @@ import Logo from '../components/Logo'
 import Modal from '../components/Modal'
 import PublicGiftCard from '../components/PublicGiftCard'
 import { GiftIcon, SparkleIcon, SpinnerIcon } from '../components/Icons'
-import { sortGifts, sortGiftsByPrice } from '../sortGifts'
+import { sortGifts, sortGiftsByPrice, sortGiftsByRating } from '../sortGifts'
 import { themeStyle } from '../themePresets'
 import { useI18n } from '../i18n'
 import LanguageMenu from '../components/LanguageMenu'
@@ -88,7 +88,7 @@ function SingleSelectDropdown({ label, options, value, onChange }) {
         <span className="wishlist-toolbar__control-label">{label}</span>
         <button
           type="button"
-          className="wishlist-toolbar__control-value"
+          className="wishlist-toolbar__control-value wishlist-toolbar__control-value--sort"
           aria-haspopup="true"
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
@@ -128,7 +128,7 @@ function PublicWishlistPage({ appName }) {
   const [items, setItems] = useState([])
   const [itemsLoading, setItemsLoading] = useState(true)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [sortBy, setSortBy] = useState('recommended')
+  const [sortBy, setSortBy] = useState('wishlist')
   const [labelFilters, setLabelFilters] = useState([])
   const [brandFilters, setBrandFilters] = useState([])
   const [claimDialog, setClaimDialog] = useState(null)
@@ -361,7 +361,7 @@ function PublicWishlistPage({ appName }) {
   const showBrandFilter = brandOptions.length >= 2
   // The chosen default order is always available; the dropdown only appears when guests
   // have an explicit alternative to select.
-  const showSortControl = owner.guest_sort_by_price_enabled
+  const showSortControl = owner.guest_sort_by_price_enabled || owner.guest_sort_by_rating_enabled
   const showToolbarControls = showSortControl || showLabelFilter || showBrandFilter
 
   const filtered = items
@@ -372,9 +372,11 @@ function PublicWishlistPage({ appName }) {
   const sorted =
     sortBy === 'price'
       ? sortGiftsByPrice(filtered)
-      : owner.random_order_enabled
-        ? filtered
-        : sortGifts(filtered)
+      : sortBy === 'rating'
+        ? sortGiftsByRating(filtered)
+        : owner.random_order_enabled
+          ? filtered
+          : sortGifts(filtered)
   const claimDialogMinQuantity =
     claimDialog?.action === 'claim' && claimDialog.claimToken ? claimDialog.claimedQuantity : 1
   const claimDialogMaxQuantity =
@@ -454,10 +456,15 @@ function PublicWishlistPage({ appName }) {
               onChange={setSortBy}
               options={[
                 {
-                  value: 'recommended',
-                  label: t(owner.random_order_enabled ? 'Random order' : 'Highest rated'),
+                  value: 'wishlist',
+                  label: t(owner.random_order_enabled ? 'Random order' : 'Wishlist order'),
                 },
-                { value: 'price', label: t('Lowest price') },
+                ...(owner.guest_sort_by_rating_enabled
+                  ? [{ value: 'rating', label: t('Highest rated') }]
+                  : []),
+                ...(owner.guest_sort_by_price_enabled
+                  ? [{ value: 'price', label: t('Lowest price') }]
+                  : []),
               ]}
             />
           )}

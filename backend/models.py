@@ -36,10 +36,8 @@ class User(UserMixin, db.Model):
     show_image_placeholder = db.Column(db.Boolean, nullable=False, default=True)
     show_background_pattern = db.Column(db.Boolean, nullable=False, default=True)
     # per-owner guest sort/filter controls on their public wishlist page, off by default.
-    # Sorting by rating isn't one of these: it's the app's baseline order (see sortGifts.js)
-    # and always preserves the owner's manual drag order within a star tier, so there's no
-    # separate "highest rated" mode to gate -- only the price override needs a toggle.
     guest_sort_by_price_enabled = db.Column(db.Boolean, nullable=False, default=False)
+    guest_sort_by_rating_enabled = db.Column(db.Boolean, nullable=False, default=False)
     guest_filter_by_label_enabled = db.Column(db.Boolean, nullable=False, default=False)
     guest_filter_by_brand_enabled = db.Column(db.Boolean, nullable=False, default=False)
     random_order_enabled = db.Column(db.Boolean, nullable=False, default=False)
@@ -88,6 +86,7 @@ class User(UserMixin, db.Model):
             "share_token": self.share_token,
             "show_in_directory": self.show_in_directory,
             "guest_sort_by_price_enabled": self.guest_sort_by_price_enabled,
+            "guest_sort_by_rating_enabled": self.guest_sort_by_rating_enabled,
             "guest_filter_by_label_enabled": self.guest_filter_by_label_enabled,
             "guest_filter_by_brand_enabled": self.guest_filter_by_brand_enabled,
             "random_order_enabled": self.random_order_enabled,
@@ -103,6 +102,7 @@ class User(UserMixin, db.Model):
             "theme_color": self.theme_color,
             "show_background_pattern": self.show_background_pattern,
             "guest_sort_by_price_enabled": self.guest_sort_by_price_enabled,
+            "guest_sort_by_rating_enabled": self.guest_sort_by_rating_enabled,
             "guest_filter_by_label_enabled": self.guest_filter_by_label_enabled,
             "guest_filter_by_brand_enabled": self.guest_filter_by_brand_enabled,
             "random_order_enabled": self.random_order_enabled,

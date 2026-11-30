@@ -35,7 +35,6 @@ def update_rating(item_id):
         return jsonify({"error": "Not your item"}), 403
     data = request.get_json()
     gift.rating = data["rating"]
-    gift.sort_order = None  # a rating change moves the item to a new group, drop its old manual position
     db.session.commit()
     return jsonify(owner_gift_dict(gift))
 
@@ -70,6 +69,11 @@ def create_item():
     currency = data.get("currency")
     if currency is not None and currency not in CURRENCY_OPTIONS:
         return jsonify({"error": "Invalid currency"}), 400
+    last_sort_order = (
+        db.session.query(db.func.max(Gift.sort_order))
+        .filter_by(owner_id=current_user.id)
+        .scalar()
+    )
     gift = Gift(
         owner_id=current_user.id,
         title=data["title"],
@@ -83,6 +87,7 @@ def create_item():
         currency=currency,
         quantity=data.get("quantity", 1),
         rating=data.get("rating"),
+        sort_order=0 if last_sort_order is None else last_sort_order + 1,
     )
     db.session.add(gift)
     db.session.commit()
@@ -113,10 +118,7 @@ def update_item(item_id):
 
     gift.quantity = data.get("quantity", gift.quantity)
 
-    new_rating = data.get("rating", gift.rating)
-    if new_rating != gift.rating:
-        gift.sort_order = None  # rating change moves the item to a new group, drop its old manual position
-    gift.rating = new_rating
+    gift.rating = data.get("rating", gift.rating)
 
     if "sort_order" in data:
         gift.sort_order = data["sort_order"]

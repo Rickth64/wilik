@@ -65,6 +65,7 @@ const nl = {
   'Sort': 'Sorteren',
   'Highest rated': 'Hoogste beoordeling',
   'Lowest price': 'Laagste prijs',
+  'Wishlist order': 'Volgorde van het verlanglijstje',
   'Label': 'Label',
   'Brand': 'Merk',
   'All': 'Alle',
@@ -130,8 +131,6 @@ const nl = {
   '{count} gifts': '{count} cadeaus',
   '{count} available': '{count} beschikbaar',
   '{count} fully claimed': '{count} volledig gereserveerd',
-  'Gifts can only be reordered within the same star rating.':
-    'Cadeaus kunnen alleen binnen hetzelfde aantal sterren van plaats wisselen.',
   'Add your first gift idea to get started': 'Voeg je eerste cadeau-idee toe om te beginnen',
   'New item': 'Nieuw cadeau',
 
@@ -235,6 +234,7 @@ const nl = {
   'Lets guests browsing your list narrow it down themselves. This is handy for longer lists.':
     'Bezoekers kunnen je lijst zelf sorteren en filteren. Handig voor langere lijsten.',
   'Let guests also sort by price': 'Bezoekers ook laten sorteren op prijs',
+  'Let guests also sort by rating': 'Bezoekers ook laten sorteren op beoordeling',
   'Let guests filter by label': 'Bezoekers laten filteren op label',
   'Let guests filter by brand': 'Bezoekers laten filteren op merk',
   'Claim management': 'Reserveringen beheren',
